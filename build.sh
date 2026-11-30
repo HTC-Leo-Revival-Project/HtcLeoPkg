@@ -106,22 +106,6 @@ function _build() {
 		fi
 	fi
 
-	if [ "${DEVICE}" == 'Leo' ]
-	then
-		make -C BootShim UEFI_BASE=0x02500000 UEFI_SIZE=0x00100000
-	elif [ "${DEVICE}" == 'Passion' ]
-	then
-		make -C BootShim UEFI_BASE=0x2C000000 UEFI_SIZE=0x00100000
-	elif [ "${DEVICE}" == 'Schubert' ] #TODO: CONFIRM
-	then
-		make -C BootShim UEFI_BASE=0x02500000 UEFI_SIZE=0x00100000
-	fi
-	if [ $? -ne 0 ]
-	then
-		echo "Failed to build BootShim" 1>&2
-		return 1
-	fi
-
 	source "../edk2/edksetup.sh"
 
 	NUM_CPUS=$((`getconf _NPROCESSORS_ONLN` + 2))
@@ -152,6 +136,28 @@ function _build() {
 	do
 		echo "Building uefi for ${PlatformName}"
 		build -n "${NUM_CPUS}" -a ARM -t CLANGDWARF -p "Platforms/Htc${PlatformName}/Htc${PlatformName}Pkg.dsc" -b DEBUG
+
+		# BootShim
+		make -C BootShim clean
+
+		if [ "${PlatformName}" == 'Leo' ]
+		then
+			echo "Building BootShim for ${PlatformName}"
+			make -C BootShim UEFI_BASE=0x02500000 UEFI_SIZE=0x00100000
+		elif [ "${PlatformName}" == 'Schubert' ] #TODO: CONFIRM
+		then
+			echo "Building BootShim for ${PlatformName}"
+			make -C BootShim UEFI_BASE=0x02500000 UEFI_SIZE=0x00100000
+		elif [ "${PlatformName}" == 'Passion' ]
+		then
+			echo "Building BootShim for ${PlatformName}"
+			make -C BootShim UEFI_BASE=0x2C000000 UEFI_SIZE=0x00100000
+		fi
+		if [ $? -ne 0 ]
+		then
+			echo "Failed to build BootShim" 1>&2
+			return 1
+		fi
 
 		./build_boot_images.sh "${PlatformName}"
 	done

@@ -8,6 +8,9 @@ OBJCOPY           = $(CROSS_COMPILE)objcopy
 
 all: BootShim.elf BootShim.bin
 
+clean:
+	rm -f BootShim.elf BootShim.bin
+
 BootShim.bin: BootShim.elf
 	$(OBJCOPY) -O binary $< $@
 
